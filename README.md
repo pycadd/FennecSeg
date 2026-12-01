@@ -1,5 +1,9 @@
 # FennecSeg
 
+[![arXiv](https://img.shields.io/badge/arXiv-2611.38223-b31b1b.svg)](https://arxiv.org/abs/2611.38223)
+[![Models](https://img.shields.io/badge/%F0%9F%A4%97%20models-amine0110%2Ffennecseg-yellow)](https://huggingface.co/amine0110/fennecseg)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 <p align="center"><img src="docs/hero.png" alt="FennecSeg predictions on a CT scan: 3D render, coronal and sagittal slices" width="100%"></p>
 
 Compact, fast 3D CT segmentation models, one small network per group of structures, and a library to run them
@@ -17,7 +21,7 @@ Benchmark: all 109 scans of the official test split of the TotalSegmentator v3 d
 training), NVIDIA RTX 4070, time from file in to file out. On the same scans and structures, TotalSegmentator
 v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine) and 0.921 (thorax), in 4.3 s
 per scan, or 1.76 s per scan on a folder, for all its structures. Details, ablations and limitations are in the
-technical report.
+paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223).
 
 <p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the three models' predictions" width="300"></p>
 
@@ -62,6 +66,25 @@ current one on the fixed benchmark.
 `benchmark/` holds the evaluation code (Dice and normalised surface Dice per structure), the list of the 109
 test scans, and the scripts used to run TotalSegmentator v3.1 and TotalSegmentator's networks for comparison.
 See [benchmark/README.md](benchmark/README.md).
+
+## Citation
+
+If you use FennecSeg, please cite the paper:
+
+```bibtex
+@misc{mokhtari2026fennecseg,
+  title         = {FennecSeg: Compact CT Segmentation Models that Match TotalSegmentator at a Fraction of the Compute},
+  author        = {Mokhtari, Mohammed El Amine and Mokhtari, Nour Islam},
+  year          = {2026},
+  eprint        = {2611.38223},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  doi           = {10.48550/arXiv.2611.38223},
+  url           = {https://arxiv.org/abs/2611.38223}
+}
+```
+
+The models are trained on the TotalSegmentator dataset; please also cite Wasserthal et al. (2023), below.
 
 ## Licence and attribution
 
