@@ -9,6 +9,7 @@ Usage:
 """
 import argparse
 import csv
+import sys
 from pathlib import Path
 
 import nibabel as nib
@@ -16,6 +17,17 @@ import numpy as np
 from scipy import ndimage
 
 from labels import TASKS, ABDOMEN14 as ABDOMEN
+
+
+def same_grid(a, b, tol_frac=0.05):
+    """True when two images put every voxel at the same physical place: same shape and voxel corners within
+    tol_frac of the smallest voxel size (float rounding in headers passes, a shifted or flipped grid does not)."""
+    if a.shape[:3] != b.shape[:3]:
+        return False
+    corners = np.array([[i, j, k, 1] for i in (0, a.shape[0] - 1) for j in (0, a.shape[1] - 1)
+                        for k in (0, a.shape[2] - 1)], dtype=float).T
+    gap = np.abs(a.affine @ corners - b.affine @ corners)[:3].max()
+    return gap <= tol_frac * min(a.header.get_zooms()[:3])
 
 
 def surface(mask):
@@ -81,8 +93,12 @@ def main():
             gt_path = seg_dir / f"{organ}.nii.gz"
             if not gt_path.exists():
                 continue
-            gt = np.asanyarray(nib.load(gt_path).dataobj) > 0
-            assert gt.shape == pred.shape, f"shape mismatch {gt.shape} vs {pred.shape}"
+            gt_img = nib.load(gt_path)
+            if not same_grid(gt_img, pred_img):  # scores compare voxel by voxel, so both grids must match in mm
+                sys.exit(f"{args.pred}: voxel grid differs from {gt_path} (shape {pred_img.shape} vs {gt_img.shape}, "
+                         f"affine\n{np.round(pred_img.affine, 3)}\nvs\n{np.round(gt_img.affine, 3)}); resample the prediction "
+                         f"onto the reference grid first")
+            gt = np.asanyarray(gt_img.dataobj) > 0
             pr = pred == name2id[organ]
             g, p = gt.sum(), pr.sum()
             if g == 0 and p == 0:
