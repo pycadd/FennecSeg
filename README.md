@@ -14,14 +14,15 @@ on any CT scan. No TotalSegmentator or nnU-Net installation needed.
 | `abdomen14` 0.3.0 | spleen, kidneys, gallbladder, liver, stomach, pancreas, adrenal glands, esophagus, duodenum, aorta, inferior vena cava, portal and splenic veins | 0.884 | 0.900 | 1.16 | 4.2 GB |
 | `spine26` 0.1.0 | vertebrae C1–L6 and sacrum | 0.894 | 0.934 | 1.20 | 6.2 GB |
 | `thorax7` 0.1.0 | five lung lobes, trachea, heart | 0.917 | 0.903 | 1.10 | 3.2 GB |
+| `ribs26` 0.1.0 | 24 ribs, sternum, costal cartilages | 0.893 | 0.935 | 1.17 | 6.1 GB |
 
 <p align="center"><img src="docs/models.png" alt="abdomen14, thorax7 and spine26 predictions with their benchmark scores" width="100%"></p>
 
 Benchmark: all 109 scans of the official test split of the TotalSegmentator v3 dataset (never seen in
 training), NVIDIA RTX 4070, time from file in to file out. On the same scans and structures, TotalSegmentator
-v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine) and 0.921 (thorax), in 4.3 s
+v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax) and 0.912 (ribs), in 4.3 s
 per scan, or 1.76 s per scan on a folder, for all its structures. Details, ablations and limitations are in the
-paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223).
+paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26 was released after the paper, on the same benchmark.
 
 <p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the three models' predictions" width="300"></p>
 
@@ -37,6 +38,7 @@ A CUDA GPU is recommended; the CPU works but is slower.
     fennecseg predict scan.nii.gz -o seg.nii.gz --model abdomen14@0.3.0      # exact version
     fennecseg predict dicom_folder/ -o out/ --split --model thorax7          # one file per structure
     fennecseg predict scan.nii.gz -o seg.nii.gz --model spine26 --label-ids totalsegmentator
+    fennecseg predict scan.nii.gz -o seg.nii.gz --model ribs26
     fennecseg info --model abdomen14
 
 ```python
