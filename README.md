@@ -15,16 +15,17 @@ on any CT scan. No TotalSegmentator or nnU-Net installation needed.
 | `spine26` 0.1.0 | vertebrae C1–L6 and sacrum | 0.894 | 0.934 | 1.20 | 6.2 GB |
 | `thorax7` 0.1.0 | five lung lobes, trachea, heart | 0.917 | 0.903 | 1.10 | 3.2 GB |
 | `ribs26` 0.1.0 | 24 ribs, sternum, costal cartilages | 0.893 | 0.935 | 1.17 | 6.1 GB |
+| `skeleton11` 0.1.0 | skull, humeri, scapulae, clavicles, femurs, hip bones | 0.888 | 0.922 | 1.13 | 4.0 GB |
 
-<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7 and spine26 predictions with their benchmark scores" width="100%"></p>
+<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, spine26, ribs26 and skeleton11 predictions with their benchmark scores" width="100%"></p>
 
 Benchmark: all 109 scans of the official test split of the TotalSegmentator v3 dataset (never seen in
 training), NVIDIA RTX 4070, time from file in to file out. On the same scans and structures, TotalSegmentator
-v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax) and 0.912 (ribs), in 4.3 s
+v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax), 0.912 (ribs) and 0.913 (skeleton), in 4.3 s
 per scan, or 1.76 s per scan on a folder, for all its structures. Details, ablations and limitations are in the
-paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26 was released after the paper, on the same benchmark.
+paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26 and skeleton11 were released after the paper, on the same benchmark.
 
-<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the three models' predictions" width="300"></p>
+<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the five models' predictions" width="300"></p>
 
 ## Install
 
@@ -39,6 +40,7 @@ A CUDA GPU is recommended; the CPU works but is slower.
     fennecseg predict dicom_folder/ -o out/ --split --model thorax7          # one file per structure
     fennecseg predict scan.nii.gz -o seg.nii.gz --model spine26 --label-ids totalsegmentator
     fennecseg predict scan.nii.gz -o seg.nii.gz --model ribs26
+    fennecseg predict scan.nii.gz -o seg.nii.gz --model skeleton11
     fennecseg info --model abdomen14
 
 ```python
