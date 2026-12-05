@@ -52,6 +52,14 @@ class Model:
 
 
 HUB_REPO = os.environ.get("FENNECSEG_HUB_REPO", "amine0110/fennecseg")
+# Premium models live in their own gated repos (<HUB_REPO>-<family>, same layout and tags as the free repo).
+# Access is granted per Hugging Face account on the repo page; the download then uses your login
+# (`hf auth login` once, or the HF_TOKEN environment variable). No separate licence key.
+PREMIUM = {"limbs28"}
+
+
+def hub_repo(family: str) -> str:
+    return f"{HUB_REPO}-{family}" if family in PREMIUM else HUB_REPO
 
 
 def resolve(spec) -> Path:
@@ -67,14 +75,24 @@ def resolve(spec) -> Path:
     except ImportError as e:
         raise FileNotFoundError(f"{spec} is not a folder, and huggingface_hub is not installed to download it") from e
     rev = f"{fam}-v{ver.removeprefix('v')}" if ver else "main"
-    from huggingface_hub.utils import RevisionNotFoundError
+    repo = hub_repo(fam)
+    from huggingface_hub.utils import GatedRepoError, RepositoryNotFoundError, RevisionNotFoundError
     try:
-        root = snapshot_download(HUB_REPO, revision=rev, allow_patterns=[f"{fam}/*"])
+        root = snapshot_download(repo, revision=rev, allow_patterns=[f"{fam}/*"])
     except RevisionNotFoundError as e:
-        raise FileNotFoundError(f"{fam} version {ver} is not released on {HUB_REPO} (no tag {rev})") from e
+        raise FileNotFoundError(f"{fam} version {ver} is not released on {repo} (no tag {rev})") from e
+    except GatedRepoError as e:
+        raise PermissionError(
+            f"{fam} is a premium model. Request access at https://huggingface.co/{repo} with your Hugging Face "
+            f"account; once approved, log in on this machine (`hf auth login`, or set HF_TOKEN) and run again.") from e
+    except RepositoryNotFoundError as e:
+        if fam in PREMIUM:
+            raise PermissionError(f"{fam} is a premium model and {repo} is not available to this login "
+                                  f"(see https://huggingface.co/{repo}).") from e
+        raise
     p = Path(root) / fam
     if not (p / "model.json").exists():
-        raise FileNotFoundError(f"no model '{fam}' at revision {rev} of {HUB_REPO}")
+        raise FileNotFoundError(f"no model '{fam}' at revision {rev} of {repo}")
     return p
 
 

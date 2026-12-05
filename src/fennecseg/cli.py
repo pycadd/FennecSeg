@@ -38,6 +38,10 @@ def cmd_predict(a):
     label_map = None
     if a.label_ids == "totalsegmentator":
         label_map = model.manifest["label_ids_totalsegmentator"]
+        missing = [n for n in model.labels.values() if n not in label_map]
+        if missing:  # e.g. hand and foot bones of limbs28
+            sys.exit(f"--label-ids totalsegmentator: TotalSegmentator has no id for {', '.join(missing)}; "
+                     "use --label-ids model")
         label_map = {i: label_map[n] for i, n in model.labels.items()}
     out = Path(a.output)
     single = len(a.inputs) == 1 and out.name.endswith((".nii", ".nii.gz")) and not a.split
@@ -124,7 +128,10 @@ def main(argv=None):
     i.add_argument("--model", default=os.environ.get("FENNECSEG_MODEL"), required="FENNECSEG_MODEL" not in os.environ)
     i.set_defaults(fn=cmd_info)
     a = ap.parse_args(argv)
-    a.fn(a)
+    try:
+        a.fn(a)
+    except PermissionError as e:  # premium model without access: a message, not a traceback
+        sys.exit(f"fennecseg: {e}")
 
 
 if __name__ == "__main__":
