@@ -16,16 +16,17 @@ on any CT scan. No TotalSegmentator or nnU-Net installation needed.
 | `thorax7` 0.1.0 | five lung lobes, trachea, heart | 0.917 | 0.903 | 1.10 | 3.2 GB |
 | `ribs26` 0.1.0 | 24 ribs, sternum, costal cartilages | 0.893 | 0.935 | 1.17 | 6.1 GB |
 | `skeleton11` 0.1.0 | skull, humeri, scapulae, clavicles, femurs, hip bones | 0.888 | 0.922 | 1.13 | 4.0 GB |
+| `muscles10` 0.1.0 | gluteus maximus, medius and minimus, deep back muscles, iliopsoas | 0.946 | 0.962 | 1.05 | 3.9 GB |
 
-<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, spine26, ribs26 and skeleton11 predictions with their benchmark scores" width="100%"></p>
+<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, spine26, ribs26, skeleton11 and muscles10 predictions with their benchmark scores, and the premium limbs28 model on a head-to-toe scan" width="100%"></p>
 
 Benchmark: all 109 scans of the official test split of the TotalSegmentator v3 dataset (never seen in
 training), NVIDIA RTX 4070, time from file in to file out. On the same scans and structures, TotalSegmentator
-v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax), 0.912 (ribs) and 0.913 (skeleton), in 4.3 s
+v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax), 0.912 (ribs), 0.913 (skeleton) and 0.948 (muscles), in 4.3 s
 per scan, or 1.76 s per scan on a folder, for all its structures. Details, ablations and limitations are in the
-paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26 and skeleton11 were released after the paper, on the same benchmark.
+paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11 and muscles10 were released after the paper, on the same benchmark.
 
-<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the five models' predictions" width="300"></p>
+<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the six models' predictions" width="300"></p>
 
 ## Install
 
@@ -41,6 +42,7 @@ A CUDA GPU is recommended; the CPU works but is slower.
     fennecseg predict scan.nii.gz -o seg.nii.gz --model spine26 --label-ids totalsegmentator
     fennecseg predict scan.nii.gz -o seg.nii.gz --model ribs26
     fennecseg predict scan.nii.gz -o seg.nii.gz --model skeleton11
+    fennecseg predict scan.nii.gz -o seg.nii.gz --model muscles10
     fennecseg info --model abdomen14
 
 ```python
@@ -64,6 +66,19 @@ A model is a folder with `weights.safetensors` and `model.json` (architecture, l
 intensity normalisation, post-processing and its own benchmark). Each group of structures has its own version
 line; a release is an immutable hub tag `<group>-v<x.y.z>`, and a new version is released only if it beats the
 current one on the fixed benchmark.
+
+## Premium models
+
+Premium models are trained on additional public data and cover structures TotalSegmentator does not have.
+Their weights are in gated Hugging Face repositories and are licensed commercially, by agreement with PYCAD.
+
+| model | structures | Dice | held-out scans |
+|---|---|---|---|
+| [`limbs28`](https://huggingface.co/amine0110/fennecseg-limbs28) 0.1.0 | humeri, scapulae, femurs, radii, ulnae, carpals, metacarpals, fingers, patellae, tibiae, fibulae, tarsals, metatarsals, toes | 0.922 | 74 |
+
+Request access on the model's page. Once it is approved, log in once with `hf auth login` (or set `HF_TOKEN`)
+and use the model like the others: `fennecseg predict scan.nii.gz -o seg.nii.gz --model limbs28`. Without
+access, the library says how to request it.
 
 ## Reproducing the benchmark
 
@@ -92,11 +107,15 @@ The models are trained on the TotalSegmentator dataset; please also cite Wassert
 
 ## Licence and attribution
 
-Code and the released model weights: [Apache License 2.0](LICENSE), © 2026 PYCAD.
+Code and the free model weights: [Apache License 2.0](LICENSE), © 2026 PYCAD. Premium model weights: commercial
+licence by agreement with PYCAD (see each model's page).
 
 The models are trained on the TotalSegmentator dataset (CC BY 4.0): Wasserthal J. et al., *TotalSegmentator:
 Robust Segmentation of 104 Anatomic Structures in CT Images*, Radiology: Artificial Intelligence, 2023,
 doi:10.1148/ryai.230024. FennecSeg is not affiliated with the TotalSegmentator authors.
+
+limbs28 is also trained on ENHANCE.PET 1.6k (CC BY 4.0 sites: Leipzig, Careggi, UC Davis; doi:10.57760/sciencedb.34150),
+whose UC Davis scan appears in the premium panel above.
 
 FennecSeg is a research tool. It is not a medical device and must not be used for diagnosis or treatment
 decisions.
