@@ -32,7 +32,10 @@ v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine)
 per scan, or 1.76 s per scan on a folder, for all its structures. Details, ablations and limitations are in the
 paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11, muscles10 and vessels14 were released after the paper, on the same benchmark.
 
-<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the seven models' predictions" width="300"></p>
+<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of all eight models' predictions on one whole-body CT" width="300"></p>
+
+<p align="center">All eight models on one held-out head-to-toe CT (136 structures, ENHANCE.PET, CC BY 4.0):
+<a href="docs/fennecseg_showcase.mp4">watch the 40-second video</a>.</p>
 
 ## Install
 
