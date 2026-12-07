@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/fennec-mark-dark.svg">
+    <img src="docs/brand/fennec-mark-light.svg" alt="Fennec logo" width="88">
+  </picture>
+</p>
+
 # FennecSeg
 
 [![arXiv](https://img.shields.io/badge/arXiv-2611.38223-b31b1b.svg)](https://arxiv.org/abs/2611.38223)
