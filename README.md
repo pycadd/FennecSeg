@@ -17,16 +17,17 @@ on any CT scan. No TotalSegmentator or nnU-Net installation needed.
 | `ribs26` 0.1.0 | 24 ribs, sternum, costal cartilages | 0.893 | 0.935 | 1.17 | 6.1 GB |
 | `skeleton11` 0.1.0 | skull, humeri, scapulae, clavicles, femurs, hip bones | 0.888 | 0.922 | 1.13 | 4.0 GB |
 | `muscles10` 0.1.0 | gluteus maximus, medius and minimus, deep back muscles, iliopsoas | 0.946 | 0.962 | 1.05 | 3.9 GB |
+| `vessels14` 0.1.0 | pulmonary vein, brachiocephalic trunk, subclavian and common carotid arteries, brachiocephalic veins, left atrial appendage, superior vena cava, iliac arteries and veins | 0.860 | 0.915 | 1.12 | 4.2 GB |
 
-<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, spine26, ribs26, skeleton11 and muscles10 predictions with their benchmark scores, and the premium limbs28 model on a head-to-toe scan" width="100%"></p>
+<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11 and muscles10 predictions with their benchmark scores, and the premium limbs28 model on a head-to-toe scan" width="100%"></p>
 
 Benchmark: all 109 scans of the official test split of the TotalSegmentator v3 dataset (never seen in
 training), NVIDIA RTX 4070, time from file in to file out. On the same scans and structures, TotalSegmentator
-v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax), 0.912 (ribs), 0.913 (skeleton) and 0.948 (muscles), in 4.3 s
+v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax), 0.912 (ribs), 0.913 (skeleton), 0.948 (muscles) and 0.871 (vessels), in 4.3 s
 per scan, or 1.76 s per scan on a folder, for all its structures. Details, ablations and limitations are in the
-paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11 and muscles10 were released after the paper, on the same benchmark.
+paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11, muscles10 and vessels14 were released after the paper, on the same benchmark.
 
-<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the six models' predictions" width="300"></p>
+<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of the seven models' predictions" width="300"></p>
 
 ## Install
 
@@ -43,6 +44,7 @@ A CUDA GPU is recommended; the CPU works but is slower.
     fennecseg predict scan.nii.gz -o seg.nii.gz --model ribs26
     fennecseg predict scan.nii.gz -o seg.nii.gz --model skeleton11
     fennecseg predict scan.nii.gz -o seg.nii.gz --model muscles10
+    fennecseg predict scan.nii.gz -o seg.nii.gz --model vessels14
     fennecseg info --model abdomen14
 
 ```python
