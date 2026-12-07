@@ -53,7 +53,8 @@ paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11,
 | ✅ | premium | `limbs28`: arm, hand, leg and foot bones ([access](#premium-models)) | released |
 | 🗓️ | premium | tumour model: one "lesion" class for tumours and enlarged lymph nodes | planned |
 | 🗓️ | tool | CPU and Apple GPU support (`--device auto`) | in development |
-| 🗓️ | tool | 3D Slicer extension, then an Orthanc plugin | in testing / planned |
+| ✅ | tool | [3D Slicer extension](https://github.com/pycadd/SlicerFennecSeg) | released; Extensions Manager listing in progress |
+| 🗓️ | tool | Orthanc plugin | planned |
 | 🗓️ | tool | FennecLens: measurements from the segmentations (volumes, body composition) | planned |
 | 🗓️ | tool | `pip install fennecseg` from PyPI | planned |
 
@@ -89,6 +90,14 @@ seg = fennecseg.predict(model, fennecseg.read_image("scan.nii.gz"))
   writes TotalSegmentator's ids, so existing TotalSegmentator workflows keep working.
 - **Post-processing** comes with the model. abdomen14 0.3.0 removes pieces smaller than 337.5 mm³ (about
   0.3 ml), which drops small false detections but also real structures that small; `--min-mm3 0` keeps them.
+
+### In 3D Slicer
+
+No Python needed: the [FennecSeg extension for 3D Slicer](https://github.com/pycadd/SlicerFennecSeg) runs the
+same models from Slicer's interface. Load a CT, tick the models, press **Segment**; the structures come back as
+one named, coloured segmentation. It installs PyTorch and the library itself on first use, and runs on NVIDIA
+GPUs, Apple silicon GPUs (native Slicer builds) or the CPU. Install it from the repository until it is listed
+in the Slicer Extensions Manager.
 
 ## Model packages and versions
 
