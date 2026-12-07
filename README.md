@@ -1,11 +1,9 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/fennec-mark-dark.svg">
-    <img src="docs/brand/fennec-mark-light.svg" alt="Fennec logo" width="88">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/fennecseg-lockup-dark.svg">
+    <img src="docs/brand/fennecseg-lockup-light.svg" alt="FennecSeg" width="410">
   </picture>
 </p>
-
-# FennecSeg
 
 [![arXiv](https://img.shields.io/badge/arXiv-2611.38223-b31b1b.svg)](https://arxiv.org/abs/2611.38223)
 [![Models](https://img.shields.io/badge/%F0%9F%A4%97%20models-amine0110%2Ffennecseg-yellow)](https://huggingface.co/amine0110/fennecseg)
