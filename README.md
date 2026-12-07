@@ -37,6 +37,26 @@ paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11,
 <p align="center">All eight models on one held-out head-to-toe CT (136 structures, ENHANCE.PET, CC BY 4.0):
 <a href="docs/fennecseg_showcase.mp4">watch the 40-second video</a>.</p>
 
+## Progress
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/roadmap-dark.svg">
+    <img src="docs/brand/roadmap-light.svg" alt="FennecSeg progress: 108 of 117 TotalSegmentator structures released, organs9 in training, limbs28 premium released, a tumour model planned" width="100%">
+  </picture>
+</p>
+
+| | what | status |
+|---|---|---|
+| ✅ | 7 free models: abdomen, lungs and heart, vessels, spine, ribs, large bones, muscles (108 structures) | released |
+| ✅ | `limbs28`: arm, hand, leg and foot bones | released, [premium](#premium-models) |
+| 🔄 | `organs9`: brain, spinal cord, thyroid, small bowel, colon, urinary bladder, prostate, kidney cysts | training now; completes the 117 TotalSegmentator structures |
+| 🗓️ | tumour model: one "lesion" class for tumours and enlarged lymph nodes | planned |
+| 🗓️ | CPU and Apple GPU support (`--device auto`) | in development |
+| 🗓️ | 3D Slicer extension, then an Orthanc plugin | in testing / planned |
+| 🗓️ | FennecLens: measurements from the segmentations (volumes, body composition) | planned |
+| 🗓️ | `pip install fennecseg` from PyPI | planned |
+
 ## Install
 
     pip install "fennecseg[hub] @ git+https://github.com/pycadd/FennecSeg"
