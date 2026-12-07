@@ -42,20 +42,20 @@ paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11,
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/roadmap-dark.svg">
-    <img src="docs/brand/roadmap-light.svg" alt="FennecSeg progress: 108 of 117 TotalSegmentator structures released, organs9 in training, limbs28 premium released, a tumour model planned" width="100%">
+    <img src="docs/brand/roadmap-light.svg" alt="FennecSeg progress: free models abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11 and muscles10 released, organs9 in training; premium model limbs28 released, a tumour model planned" width="100%">
   </picture>
 </p>
 
-| | what | status |
-|---|---|---|
-| ✅ | 7 free models: abdomen, lungs and heart, vessels, spine, ribs, large bones, muscles (108 structures) | released |
-| ✅ | `limbs28`: arm, hand, leg and foot bones | released, [premium](#premium-models) |
-| 🔄 | `organs9`: brain, spinal cord, thyroid, small bowel, colon, urinary bladder, prostate, kidney cysts | training now; completes the 117 TotalSegmentator structures |
-| 🗓️ | tumour model: one "lesion" class for tumours and enlarged lymph nodes | planned |
-| 🗓️ | CPU and Apple GPU support (`--device auto`) | in development |
-| 🗓️ | 3D Slicer extension, then an Orthanc plugin | in testing / planned |
-| 🗓️ | FennecLens: measurements from the segmentations (volumes, body composition) | planned |
-| 🗓️ | `pip install fennecseg` from PyPI | planned |
+| | tier | what | status |
+|---|---|---|---|
+| ✅ | free | `abdomen14`, `thorax7`, `vessels14`, `spine26`, `ribs26`, `skeleton11`, `muscles10`: abdominal organs, lungs and heart, vessels, spine, ribs, large bones, muscles | released |
+| 🔄 | free | `organs9`: brain, spinal cord, thyroid, small bowel, colon, urinary bladder, prostate, kidney cysts | training now |
+| ✅ | premium | `limbs28`: arm, hand, leg and foot bones ([access](#premium-models)) | released |
+| 🗓️ | premium | tumour model: one "lesion" class for tumours and enlarged lymph nodes | planned |
+| 🗓️ | tool | CPU and Apple GPU support (`--device auto`) | in development |
+| 🗓️ | tool | 3D Slicer extension, then an Orthanc plugin | in testing / planned |
+| 🗓️ | tool | FennecLens: measurements from the segmentations (volumes, body composition) | planned |
+| 🗓️ | tool | `pip install fennecseg` from PyPI | planned |
 
 ## Install
 
