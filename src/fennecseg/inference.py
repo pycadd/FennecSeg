@@ -143,7 +143,8 @@ def predict(model: Model, img: nib.Nifti1Image, patch=None, step=None, lcc=None,
             min_mm3=None):
     """Segment one CT. Returns a uint8 label image on the input grid and orientation.
     label_map: optional {model id: output id} (e.g. TotalSegmentator ids). lcc: None = model default.
-    min_mm3: drop pieces of any structure smaller than this volume in mm^3; None = model default, 0 = off."""
+    min_mm3: drop pieces of any structure smaller than this volume in mm^3; None = model default (which may also
+    set sizes for some structures only, postprocess.min_component_mm3_by_structure), 0 = off."""
     T = timings if timings is not None else {}
     man = model.manifest
     dev = next(model.net.parameters()).device
@@ -151,6 +152,8 @@ def predict(model: Model, img: nib.Nifti1Image, patch=None, step=None, lcc=None,
     patch = patch or inf["patch"]
     step = step or inf["step"]
     lcc = inf.get("largest_component", False) if lcc is None else lcc
+    # per-structure sizes (postprocess.min_component_mm3_by_structure) apply only with the model default
+    min_by = man.get("postprocess", {}).get("min_component_mm3_by_structure", {}) if min_mm3 is None else {}
     min_mm3 = man.get("postprocess", {}).get("min_component_mm3", 0) if min_mm3 is None else min_mm3
     ncls = man["architecture"]["num_classes"]
     inten = man["input"]["intensity"]
@@ -194,9 +197,13 @@ def predict(model: Model, img: nib.Nifti1Image, patch=None, step=None, lcc=None,
     if lcc:
         names = set(man.get("postprocess", {}).get("largest_component", []))
         keep_largest(seg, [i for i, n in model.labels.items() if n in names])
-    if min_mm3:
+    if min_mm3 or min_by:
         voxel_mm3 = float(np.prod(np.array(can.header.get_zooms()[:3], dtype=float)))  # output grid = input grid
-        remove_small(seg, list(model.labels), int(round(min_mm3 / voxel_mm3)))
+        if min_mm3:
+            remove_small(seg, list(model.labels), int(round(min_mm3 / voxel_mm3)))
+        for i, n in model.labels.items():
+            if min_by.get(n):
+                remove_small(seg, [i], int(round(min_by[n] / voxel_mm3)))
     if label_map:
         lut = np.zeros(256, np.uint8)
         for k, v in label_map.items():
