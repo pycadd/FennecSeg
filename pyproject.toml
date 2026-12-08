@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fennecseg"
-version = "0.2.0"
+version = "0.2.1"
 description = "Compact, fast 3D CT segmentation models and a library to run them"
 readme = "README.md"
 license = "Apache-2.0"

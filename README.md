@@ -23,35 +23,35 @@ on any CT scan. No TotalSegmentator or nnU-Net installation needed.
 | `skeleton11` 0.1.0 | skull, humeri, scapulae, clavicles, femurs, hip bones | 0.888 | 0.922 | 1.13 | 4.0 GB |
 | `muscles10` 0.1.0 | gluteus maximus, medius and minimus, deep back muscles, iliopsoas | 0.946 | 0.962 | 1.05 | 3.9 GB |
 | `vessels14` 0.1.0 | pulmonary vein, brachiocephalic trunk, subclavian and common carotid arteries, brachiocephalic veins, left atrial appendage, superior vena cava, iliac arteries and veins | 0.860 | 0.915 | 1.12 | 4.2 GB |
+| `organs9` 0.1.0 | brain, spinal cord, thyroid, small bowel, colon, urinary bladder, prostate, kidney cysts | 0.724 | 0.705 | 1.04 | 3.7 GB |
 
-<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11 and muscles10 predictions with their benchmark scores, and the premium limbs28 model on a head-to-toe scan" width="100%"></p>
+<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11, muscles10 and organs9 predictions with their benchmark scores, and the premium limbs28 model on a head-to-toe scan" width="100%"></p>
 
 Benchmark: all 109 scans of the official test split of the TotalSegmentator v3 dataset (never seen in
 training), NVIDIA RTX 4070, time from file in to file out. On the same scans and structures, TotalSegmentator
-v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax), 0.912 (ribs), 0.913 (skeleton), 0.948 (muscles) and 0.871 (vessels), in 4.3 s
+v3.1 (one network for 117 structures) scores Dice 0.881 (abdomen), 0.898 (spine), 0.921 (thorax), 0.912 (ribs), 0.913 (skeleton), 0.948 (muscles), 0.871 (vessels) and 0.787 (organs9 structures, with the same minimum piece rule as organs9; 0.783 without), in 4.3 s
 per scan, or 1.76 s per scan on a folder, for all its structures. Details, ablations and limitations are in the
-paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11, muscles10 and vessels14 were released after the paper, on the same benchmark.
+paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11, muscles10, vessels14 and organs9 were released after the paper, on the same benchmark.
 
-<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of all eight models' predictions on one whole-body CT" width="300"></p>
+<p align="center"><img src="docs/turntable.gif" alt="Rotating 3D view of all nine models' predictions on one whole-body CT" width="300"></p>
 
-<p align="center">All eight models on one held-out head-to-toe CT (136 structures, ENHANCE.PET, CC BY 4.0):
-<a href="docs/fennecseg_showcase.mp4">watch the 40-second video</a>.</p>
+<p align="center">All nine models on one held-out head-to-toe CT (145 structures, ENHANCE.PET, CC BY 4.0):
+<a href="docs/fennecseg_showcase.mp4">watch the 42-second video</a>.</p>
 
 ## Progress
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/roadmap-dark.svg">
-    <img src="docs/brand/roadmap-light.svg" alt="FennecSeg progress: free models abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11 and muscles10 released, organs9 in training; premium model limbs28 released, a tumour model planned" width="100%">
+    <img src="docs/brand/roadmap-light.svg" alt="FennecSeg progress: free models abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11, muscles10 and organs9 released; premium model limbs28 released, a tumour model in training" width="100%">
   </picture>
 </p>
 
 | | tier | what | status |
 |---|---|---|---|
-| ✅ | free | `abdomen14`, `thorax7`, `vessels14`, `spine26`, `ribs26`, `skeleton11`, `muscles10`: abdominal organs, lungs and heart, vessels, spine, ribs, large bones, muscles | released |
-| 🔄 | free | `organs9`: brain, spinal cord, thyroid, small bowel, colon, urinary bladder, prostate, kidney cysts | training now |
+| ✅ | free | `abdomen14`, `thorax7`, `vessels14`, `spine26`, `ribs26`, `skeleton11`, `muscles10`, `organs9`: abdominal organs, lungs and heart, vessels, spine, ribs, large bones, muscles, brain, spinal cord, thyroid, bowel, bladder, prostate, kidney cysts | released |
 | ✅ | premium | `limbs28`: arm, hand, leg and foot bones ([access](#premium-models)) | released |
-| 🗓️ | premium | tumour model: one "lesion" class for tumours and enlarged lymph nodes | planned |
+| 🔄 | premium | tumour model: one "lesion" class for tumours and enlarged lymph nodes | training now |
 | 🗓️ | tool | CPU and Apple GPU support (`--device auto`) | in development |
 | ✅ | tool | [3D Slicer extension](https://github.com/pycadd/SlicerFennecSeg) | released; Extensions Manager listing in progress |
 | 🗓️ | tool | Orthanc plugin | planned |
@@ -74,6 +74,7 @@ A CUDA GPU is recommended; the CPU works but is slower.
     fennecseg predict scan.nii.gz -o seg.nii.gz --model skeleton11
     fennecseg predict scan.nii.gz -o seg.nii.gz --model muscles10
     fennecseg predict scan.nii.gz -o seg.nii.gz --model vessels14
+    fennecseg predict scan.nii.gz -o seg.nii.gz --model organs9
     fennecseg info --model abdomen14
 
 ```python
@@ -89,7 +90,9 @@ seg = fennecseg.predict(model, fennecseg.read_image("scan.nii.gz"))
 - **Label ids:** each model uses its own ids by default (`fennecseg info`); `--label-ids totalsegmentator`
   writes TotalSegmentator's ids, so existing TotalSegmentator workflows keep working.
 - **Post-processing** comes with the model. abdomen14 0.3.0 removes pieces smaller than 337.5 mm³ (about
-  0.3 ml), which drops small false detections but also real structures that small; `--min-mm3 0` keeps them.
+  0.3 ml), which drops small false detections but also real structures that small. organs9 0.1.0 does the same
+  for brain, urinary bladder and prostate only, so small kidney cysts are kept (needs library 0.2.1 or later).
+  `--min-mm3 0` turns these steps off.
 
 ### In 3D Slicer
 

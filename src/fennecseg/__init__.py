@@ -1,5 +1,5 @@
 """fennecseg: fast 3D CT organ segmentation with self-describing model packages."""
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from .inference import predict  # noqa: E402
 from .io import read_image  # noqa: E402
