@@ -55,7 +55,7 @@ paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11,
 | 🗓️ | tool | CPU and Apple GPU support (`--device auto`) | in development |
 | ✅ | tool | [3D Slicer extension](https://github.com/pycadd/SlicerFennecSeg) | released; Extensions Manager listing in progress |
 | 🗓️ | tool | Orthanc plugin | planned |
-| ✅ | tool | [FennecLens body estimates](#fenneclens-body-estimates): age, sex, weight and height from a CT (`fennecseg estimate`) | released |
+| ✅ | tool | [FennecLens body estimates](#fenneclens-body-estimates): age, sex, weight and height from an adult CT (`fennecseg estimate`) | released |
 | 🗓️ | tool | FennecLens: more measurements from the segmentations (body composition, organ volumes against norms) | planned |
 | 🗓️ | tool | `pip install fennecseg` from PyPI | planned |
 
@@ -106,9 +106,9 @@ in the Slicer Extensions Manager.
 
 ## FennecLens body estimates
 
-<p align="center"><img src="docs/lens.png" alt="FennecLens estimates against the real values for people the model never saw: age off by 8.0 years on average, weight by 7.5 kg, height by 5.0 cm, sex correct in 90% of scans" width="100%"></p>
+<p align="center"><img src="docs/lens.png" alt="FennecLens estimates against the real values for adults from datasets the model never saw: age off by 7.7 years on average, weight by 10.3 kg, height by 6.9 cm, sex correct in 89% of scans" width="100%"></p>
 
-`fennecseg estimate` estimates the age, sex, weight and height of the person in a CT scan. It runs five free
+`fennecseg estimate` estimates the age, sex, weight and height of the adult in a CT scan. It runs five free
 models (abdomen14, thorax7, spine26, skeleton11, muscles10), takes about 400 measurements from their masks
 (volume, density, extent and length of each structure, body volume, fat and width), and turns them into
 estimates with gradient-boosted trees, stored as plain JSON arrays in the `lens` package.
@@ -118,29 +118,39 @@ estimates with gradient-boosted trees, stored as plain JSON arrays in the `lens`
 
 ```python
 from fennecseg import estimate, read_image
-lens = estimate.load("lens@0.1.0")
+lens = estimate.load("lens@0.2.0")
 print(lens.run(read_image("scan.nii.gz"), device="cuda"))
 # {'age': 61.2, 'weight_kg': 78.4, 'height_cm': 171.0, 'sex': 'M', 'p_male': 0.97}
 ```
 
-| estimate | average error | correlation | scans (people) |
-|---|---|---|---|
-| age | 8.0 years (6.5 on chest-abdomen-pelvis scans) | 0.80 | 5,995 (4,465) |
-| weight | 7.5 kg | 0.84 | 560 (555) |
-| height | 5.0 cm | 0.65 | 284 (282) |
-| sex | 90% correct | | 7,294 (5,117) |
+**Adults only (18 and over).** `lens` 0.2.0 was trained on adults; it gives no useful estimate for children.
 
-Measured with grouped 5-fold cross-validation: every number is for people the model never saw. Training data:
-the TotalSegmentator dataset and ten TCIA collections (listed under [Licence and attribution](#licence-and-attribution)).
+Errors for adults, measured two ways. *New dataset*: the model is trained on all datasets but one and tested on
+the one left out, so the scans come from a hospital, scanner and population it never saw; this is what to expect
+on your own data. *Same datasets*: grouped 5-fold cross-validation, where other people from the same datasets
+were in training.
+
+| estimate | new dataset | same datasets | always guessing the middle | scans (people) |
+|---|---|---|---|---|
+| age | **7.7 years** (r 0.69) | 7.4 years (r 0.72) | 10.8 years | 5,701 (4,182) |
+| weight | **10.3 kg** (r 0.71) | 7.5 kg (r 0.84) | 16.0 kg | 560 (555) |
+| height | **6.9 cm** (r 0.51) | 5.0 cm (r 0.65) | 9.1 cm | 284 (282) |
+| sex | **89% correct** | 91% correct | 45% | 7,000 (4,834) |
+
+Age on new datasets by real age: 6.5 years off at 40–60 and 6.0 at 60–80 (86% of the scans), but 18 years at
+18–40 and 15 years over 80. Sex is 93–94% correct on chest-abdomen(-pelvis) scans and 76–78% on chest-only or
+abdomen-only scans. Training data: the TotalSegmentator dataset and ten TCIA collections (listed under
+[Licence and attribution](#licence-and-attribution)).
 
 Limits, please read before using the numbers:
 
-- **Age is pulled toward the middle:** people under 40 come out about 16 years too old and people over 80
-  about 14 years too young. Use the estimate for groups, not to tell one person's age.
+- **Adults only:** children's scans were left out of training and get badly wrong estimates.
+- **Age is pulled toward 60:** people aged 18–40 come out about 18 years too old and people over 80 about
+  15 years too young. Use the estimate for groups, not to tell one person's age.
 - **Weight and height** were learned from chest and abdomen scans of two cancer cohorts (Mediastinal-Lymph-Node-SEG
-  and EAY131). Expect larger errors on other populations and on scans of other body regions.
-- **Partial scans** (head only, a limb, the pelvis only) give much weaker estimates: the trees cope with missing
-  structures, but there is less to measure.
+  and EAY131), so the new-dataset test trains on one and tests on the other. Treat them as rough estimates.
+- **Partial scans** (head only, a limb, the pelvis only, chest or abdomen alone) give weaker estimates: the trees
+  cope with missing structures, but there is less to measure.
 - **Research use only:** this is not a medical device, and it is not for diagnosis or for any one patient's care.
 
 ## Model packages and versions
