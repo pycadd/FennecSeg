@@ -3,6 +3,7 @@
   fennecseg predict scan.nii.gz -o seg.nii.gz --model models/fennecseg-abdomen14-v0.1.0
   fennecseg predict dicom_folder/ other.nii.gz -o out_dir/ [--split] [--lcc] [--label-ids totalsegmentator]
   fennecseg info --model models/fennecseg-abdomen14-v0.1.0
+  fennecseg estimate scan.nii.gz [more scans] -o estimates.csv [--model lens]   (age, sex, weight, height)
 
 --model can also come from the FENNECSEG_MODEL environment variable.
 """
@@ -100,6 +101,31 @@ def cmd_predict(a):
             tf.flush()
 
 
+def cmd_estimate(a):
+    from . import estimate
+    dev = _device(a.device)
+    est = estimate.load(a.model)
+    m = est.manifest
+    print(f"{m['name']} {m['version']}: {m['title']} (uses {', '.join(f'{k} {v}' for k, v in est.segmentation.items())})")
+    print("For research and population studies; not for diagnosis or individual patient care.")
+    rows = []
+    names = [stem(p) for p in a.inputs]
+    if len(set(names)) < len(names):  # e.g. many <case>/ct.nii.gz: name them by the parent folder
+        names = [f"{Path(p).resolve().parent.name}_{n}" for p, n in zip(a.inputs, names)]
+    for path, name in zip(a.inputs, names):
+        t0 = time.perf_counter()
+        feat = est.features(read_image(path), dev, a.models_dir)
+        res = est.from_features(feat)
+        print(f"{name}: " + ", ".join(f"{k} {v}" for k, v in res.items()) + f" ({time.perf_counter()-t0:.1f}s)")
+        rows.append({"scan": name, **res, **({k: feat[k] for k in sorted(feat)} if a.measurements else {})})
+    if a.output:
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        with open(a.output, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=keys)
+            w.writeheader()
+            w.writerows(rows)
+
+
 def cmd_info(a):
     print(load(a.model, device="cpu").describe())
 
@@ -124,6 +150,15 @@ def main(argv=None):
     p.add_argument("--tag", default="fennecseg", help="tag column in the timing CSV")
     p.add_argument("--warmup", action="store_true", help="run the first scan twice, time the second (GPU)")
     p.set_defaults(fn=cmd_predict)
+    e = sub.add_parser("estimate", help="estimate age, sex, weight and height from CT scans (research use)")
+    e.add_argument("inputs", nargs="+", help="NIfTI files, DICOM series folders, or NRRD/MHA files")
+    e.add_argument("-o", "--output", default=None, help="CSV with one row per scan")
+    e.add_argument("--model", default="lens", help="estimator package: folder, 'lens' (latest) or 'lens@x.y.z'")
+    e.add_argument("--models-dir", default=None,
+                   help="folder with the segmentation packages (fennecseg-<name>-v<version>); default: model hub")
+    e.add_argument("--measurements", action="store_true", help="also write every measurement to the CSV")
+    e.add_argument("--device", default="auto", help="auto (NVIDIA GPU, else CPU), cuda, cpu")
+    e.set_defaults(fn=cmd_estimate)
     i = sub.add_parser("info", help="describe a model package")
     i.add_argument("--model", default=os.environ.get("FENNECSEG_MODEL"), required="FENNECSEG_MODEL" not in os.environ)
     i.set_defaults(fn=cmd_info)

@@ -41,22 +41,31 @@ def sliding_window(net, x, patch, step, num_classes, return_probs=False):
     if any(pad):
         x = F.pad(x, (0, pad[2], 0, pad[1], 0, pad[0]), value=float(x.min()))
     S = x.shape[2:]
-    acc = torch.zeros((num_classes, *S), dtype=dtype, device=x.device)
-    wsum = torch.zeros(S, dtype=dtype, device=x.device) if return_probs else None
+    # Large scans (whole body, many classes): the class buffer can outgrow the GPU, and on Windows the driver then
+    # quietly spills to system memory, 10-100x slower. Keep the buffer in CPU memory (float32) in that case; the
+    # network still runs on the GPU, one patch at a time.
+    adev, adtype = x.device, dtype
+    if x.is_cuda:
+        need = (num_classes + 1) * int(np.prod(S)) * torch.finfo(dtype).bits // 8
+        if need > 0.5 * torch.cuda.mem_get_info(x.device)[0]:
+            adev, adtype = torch.device("cpu"), torch.float32
+    acc = torch.zeros((num_classes, *S), dtype=adtype, device=adev)
+    wsum = torch.zeros(S, dtype=adtype, device=adev) if return_probs else None
     w = gaussian_map(patch, x.device, dtype)
+    wa = w.to(adev, adtype)
     for a in _starts(S[0], patch[0], step):
         for b in _starts(S[1], patch[1], step):
             for c in _starts(S[2], patch[2], step):
                 sl = (slice(a, a + patch[0]), slice(b, b + patch[1]), slice(c, c + patch[2]))
                 with torch.autocast("cuda", dtype=torch.float16, enabled=x.is_cuda):
                     out = net(x[(slice(None), slice(None)) + sl])[0]
-                acc[(slice(None),) + sl] += torch.softmax(out.float(), 0).to(dtype) * w
+                acc[(slice(None),) + sl] += (torch.softmax(out.float(), 0).to(dtype) * w).to(adev, adtype)
                 if return_probs:
-                    wsum[sl] += w
+                    wsum[sl] += wa
     crop = (slice(0, shape[0]), slice(0, shape[1]), slice(0, shape[2]))
     if return_probs:
         return acc[(slice(None),) + crop] / wsum[crop]
-    return acc.argmax(0).to(torch.uint8)[crop]
+    return acc.argmax(0).to(torch.uint8)[crop].to(x.device)
 
 
 def body_box(ct, thr=-500.0, margin=8):

@@ -55,7 +55,8 @@ paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11,
 | 🗓️ | tool | CPU and Apple GPU support (`--device auto`) | in development |
 | ✅ | tool | [3D Slicer extension](https://github.com/pycadd/SlicerFennecSeg) | released; Extensions Manager listing in progress |
 | 🗓️ | tool | Orthanc plugin | planned |
-| 🗓️ | tool | FennecLens: measurements from the segmentations (volumes, body composition) | planned |
+| ✅ | tool | [FennecLens body estimates](#fenneclens-body-estimates): age, sex, weight and height from a CT (`fennecseg estimate`) | released |
+| 🗓️ | tool | FennecLens: more measurements from the segmentations (body composition, organ volumes against norms) | planned |
 | 🗓️ | tool | `pip install fennecseg` from PyPI | planned |
 
 ## Install
@@ -76,6 +77,7 @@ A CUDA GPU is recommended; the CPU works but is slower.
     fennecseg predict scan.nii.gz -o seg.nii.gz --model vessels14
     fennecseg predict scan.nii.gz -o seg.nii.gz --model organs9
     fennecseg info --model abdomen14
+    fennecseg estimate scan.nii.gz -o estimates.csv                          # age, sex, weight, height
 
 ```python
 import fennecseg
@@ -101,6 +103,45 @@ same models from Slicer's interface. Load a CT, tick the models, press **Segment
 one named, coloured segmentation. It installs PyTorch and the library itself on first use, and runs on NVIDIA
 GPUs, Apple silicon GPUs (native Slicer builds) or the CPU. Install it from the repository until it is listed
 in the Slicer Extensions Manager.
+
+## FennecLens body estimates
+
+<p align="center"><img src="docs/lens.png" alt="FennecLens estimates against the real values for people the model never saw: age off by 8.0 years on average, weight by 7.5 kg, height by 5.0 cm, sex correct in 90% of scans" width="100%"></p>
+
+`fennecseg estimate` estimates the age, sex, weight and height of the person in a CT scan. It runs five free
+models (abdomen14, thorax7, spine26, skeleton11, muscles10), takes about 400 measurements from their masks
+(volume, density, extent and length of each structure, body volume, fat and width), and turns them into
+estimates with gradient-boosted trees, stored as plain JSON arrays in the `lens` package.
+
+    fennecseg estimate scan.nii.gz other_scan/ -o estimates.csv
+    fennecseg estimate scan.nii.gz -o estimates.csv --measurements          # also write every measurement
+
+```python
+from fennecseg import estimate, read_image
+lens = estimate.load("lens@0.1.0")
+print(lens.run(read_image("scan.nii.gz"), device="cuda"))
+# {'age': 61.2, 'weight_kg': 78.4, 'height_cm': 171.0, 'sex': 'M', 'p_male': 0.97}
+```
+
+| estimate | average error | correlation | scans (people) |
+|---|---|---|---|
+| age | 8.0 years (6.5 on chest-abdomen-pelvis scans) | 0.80 | 5,995 (4,465) |
+| weight | 7.5 kg | 0.84 | 560 (555) |
+| height | 5.0 cm | 0.65 | 284 (282) |
+| sex | 90% correct | | 7,294 (5,117) |
+
+Measured with grouped 5-fold cross-validation: every number is for people the model never saw. Training data:
+the TotalSegmentator dataset and ten TCIA collections (listed under [Licence and attribution](#licence-and-attribution)).
+
+Limits, please read before using the numbers:
+
+- **Age is pulled toward the middle:** people under 40 come out about 16 years too old and people over 80
+  about 14 years too young. Use the estimate for groups, not to tell one person's age.
+- **Weight and height** were learned from chest and abdomen scans of two cancer cohorts (Mediastinal-Lymph-Node-SEG
+  and EAY131). Expect larger errors on other populations and on scans of other body regions.
+- **Partial scans** (head only, a limb, the pelvis only) give much weaker estimates: the trees cope with missing
+  structures, but there is less to measure.
+- **Research use only:** this is not a medical device, and it is not for diagnosis or for any one patient's care.
 
 ## Model packages and versions
 
@@ -158,6 +199,15 @@ doi:10.1148/ryai.230024. FennecSeg is not affiliated with the TotalSegmentator a
 
 limbs28 is also trained on ENHANCE.PET 1.6k (CC BY 4.0 sites: Leipzig, Careggi, UC Davis; doi:10.57760/sciencedb.34150),
 whose UC Davis scan appears in the premium panel above.
+
+The FennecLens body estimates are also trained on the age, sex, weight and height published with these
+collections of The Cancer Imaging Archive (TCIA): LIDC-IDRI (doi:10.7937/K9/TCIA.2015.LO9QL9SX, CC BY 3.0),
+EAY131 / NCI-MATCH (doi:10.7937/c5ke-yx42), Mediastinal-Lymph-Node-SEG (doi:10.7937/qvaz-ja09),
+Colorectal-Liver-Metastases (doi:10.7937/QXK2-QG03), CT Lymph Nodes (doi:10.7937/K9/TCIA.2015.AQIIDCNM, CC BY 3.0),
+CPTAC-PDA (doi:10.7937/K9/TCIA.2018.SC20FO18), Spinal-Multiple-Myeloma-SEG (doi:10.7937/k4qv-hh78), Spine-Mets-CT-SEG
+(doi:10.7937/kh36-ds04), Adrenal-ACC-Ki67-Seg (doi:10.7937/1fpg-vm46) and HCC-TACE-Seg (doi:10.7937/TCIA.5FNA-0924),
+CC BY 4.0 unless stated. Clark K. et al., The Cancer Imaging Archive (TCIA): maintaining and operating a public
+information repository, J Digit Imaging 2013, doi:10.1007/s10278-013-9622-7.
 
 FennecSeg is a research tool. It is not a medical device and must not be used for diagnosis or treatment
 decisions.
