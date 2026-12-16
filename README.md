@@ -24,8 +24,12 @@ on any CT scan. No TotalSegmentator or nnU-Net installation needed.
 | `muscles10` 0.1.0 | gluteus maximus, medius and minimus, deep back muscles, iliopsoas | 0.946 | 0.962 | 1.05 | 3.9 GB |
 | `vessels14` 0.1.0 | pulmonary vein, brachiocephalic trunk, subclavian and common carotid arteries, brachiocephalic veins, left atrial appendage, superior vena cava, iliac arteries and veins | 0.860 | 0.915 | 1.12 | 4.2 GB |
 | `organs9` 0.1.0 | brain, spinal cord, thyroid, small bowel, colon, urinary bladder, prostate, kidney cysts | 0.724 | 0.705 | 1.04 | 3.7 GB |
+| `limbs28` 0.1.0 | humeri, scapulae, femurs, radii, ulnae, carpals, metacarpals, fingers, patellae, tibiae, fibulae, tarsals, metatarsals, toes | 0.922* | | | |
 
-<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11, muscles10 and organs9 predictions with their benchmark scores, and the premium limbs28 model on a head-to-toe scan" width="100%"></p>
+\* limbs28 is scored on its own test: 74 held-out ENHANCE.PET scans (arms, hands, legs and feet are not in the
+TotalSegmentator test split). It was a premium model until December 2026 and is now free like the others.
+
+<p align="center"><img src="docs/models.png" alt="abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11, muscles10 and organs9 predictions with their benchmark scores, and limbs28 on a head-to-toe scan" width="100%"></p>
 
 Benchmark: all 109 scans of the official test split of the TotalSegmentator v3 dataset (never seen in
 training), NVIDIA RTX 4070, time from file in to file out. On the same scans and structures, TotalSegmentator
@@ -43,15 +47,15 @@ paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11,
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/roadmap-dark.svg">
-    <img src="docs/brand/roadmap-light.svg" alt="FennecSeg progress: free models abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11, muscles10 and organs9 released; premium model limbs28 released, a tumour model in training" width="100%">
+    <img src="docs/brand/roadmap-light.svg" alt="FennecSeg progress: free models abdomen14, thorax7, vessels14, spine26, ribs26, skeleton11, muscles10, organs9 and limbs28 released, a tumour model in training" width="100%">
   </picture>
 </p>
 
 | | tier | what | status |
 |---|---|---|---|
 | ✅ | free | `abdomen14`, `thorax7`, `vessels14`, `spine26`, `ribs26`, `skeleton11`, `muscles10`, `organs9`: abdominal organs, lungs and heart, vessels, spine, ribs, large bones, muscles, brain, spinal cord, thyroid, bowel, bladder, prostate, kidney cysts | released |
-| ✅ | premium | `limbs28`: arm, hand, leg and foot bones ([access](#premium-models)) | released |
-| 🔄 | premium | tumour model: one "lesion" class for tumours and enlarged lymph nodes | training now |
+| ✅ | free | `limbs28`: arm, hand, leg and foot bones (premium until December 2026, free since) | released |
+| 🔄 | free | tumour model: one "lesion" class for tumours and enlarged lymph nodes | in development |
 | 🗓️ | tool | CPU and Apple GPU support (`--device auto`) | in development |
 | ✅ | tool | [3D Slicer extension](https://github.com/pycadd/SlicerFennecSeg) | released; Extensions Manager listing in progress |
 | 🗓️ | tool | Orthanc plugin | planned |
@@ -160,19 +164,6 @@ intensity normalisation, post-processing and its own benchmark). Each group of s
 line; a release is an immutable hub tag `<group>-v<x.y.z>`, and a new version is released only if it beats the
 current one on the fixed benchmark.
 
-## Premium models
-
-Premium models are trained on additional public data and cover structures TotalSegmentator does not have.
-Their weights are in gated Hugging Face repositories and are licensed commercially, by agreement with PYCAD.
-
-| model | structures | Dice | held-out scans |
-|---|---|---|---|
-| [`limbs28`](https://huggingface.co/amine0110/fennecseg-limbs28) 0.1.0 | humeri, scapulae, femurs, radii, ulnae, carpals, metacarpals, fingers, patellae, tibiae, fibulae, tarsals, metatarsals, toes | 0.922 | 74 |
-
-Request access on the model's page. Once it is approved, log in once with `hf auth login` (or set `HF_TOKEN`)
-and use the model like the others: `fennecseg predict scan.nii.gz -o seg.nii.gz --model limbs28`. Without
-access, the library says how to request it.
-
 ## Reproducing the benchmark
 
 `benchmark/` holds the evaluation code (Dice and normalised surface Dice per structure), the list of the 109
@@ -200,15 +191,14 @@ The models are trained on the TotalSegmentator dataset; please also cite Wassert
 
 ## Licence and attribution
 
-Code and the free model weights: [Apache License 2.0](LICENSE), © 2026 PYCAD. Premium model weights: commercial
-licence by agreement with PYCAD (see each model's page).
+Code and all model weights: [Apache License 2.0](LICENSE), © 2026 PYCAD.
 
 The models are trained on the TotalSegmentator dataset (CC BY 4.0): Wasserthal J. et al., *TotalSegmentator:
 Robust Segmentation of 104 Anatomic Structures in CT Images*, Radiology: Artificial Intelligence, 2023,
 doi:10.1148/ryai.230024. FennecSeg is not affiliated with the TotalSegmentator authors.
 
 limbs28 is also trained on ENHANCE.PET 1.6k (CC BY 4.0 sites: Leipzig, Careggi, UC Davis; doi:10.57760/sciencedb.34150),
-whose UC Davis scan appears in the premium panel above.
+whose UC Davis scan appears in the limbs28 panel above.
 
 The FennecLens body estimates are also trained on the age, sex, weight and height published with these
 collections of The Cancer Imaging Archive (TCIA): LIDC-IDRI (doi:10.7937/K9/TCIA.2015.LO9QL9SX, CC BY 3.0),

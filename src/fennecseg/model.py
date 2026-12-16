@@ -52,10 +52,10 @@ class Model:
 
 
 HUB_REPO = os.environ.get("FENNECSEG_HUB_REPO", "amine0110/fennecseg")
-# Premium models live in their own gated repos (<HUB_REPO>-<family>, same layout and tags as the free repo).
-# Access is granted per Hugging Face account on the repo page; the download then uses your login
-# (`hf auth login` once, or the HF_TOKEN environment variable). No separate licence key.
-PREMIUM = {"limbs28"}
+# Premium models would live in their own gated repos (<HUB_REPO>-<family>, same layout and tags as the free repo;
+# access per Hugging Face account, then `hf auth login` or HF_TOKEN). None for now: every model, limbs28 included
+# (premium until library 0.3.0), is free and in the main repo.
+PREMIUM: set = set()
 
 
 def hub_repo(family: str) -> str:
