@@ -6,7 +6,9 @@
 
 How: the CT is put in RAS orientation at 1.5 mm, the free FennecSeg models named in the package segment it, and
 ~400 measurements are taken (volume, density, extent and length per structure, plus body volume, fat and width).
-Gradient-boosted trees, stored as plain JSON arrays (no pickle, no scikit-learn needed), turn them into estimates.
+lens 0.1 / 0.2: gradient-boosted trees, stored as plain JSON arrays (no pickle, no scikit-learn needed), turn them
+into estimates. lens 0.3+: measurement models and stackers in fusion.json (lensfusion.py) plus an image model that
+reads X-ray-like projections of the CT (lensimage.py), with "unknown" flags per estimate.
 Missing structures (partial scans) are allowed: the trees route missing values as in training.
 
 The estimates are statistical, for research and population studies, not for diagnosis or for any one patient's care.

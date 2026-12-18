@@ -59,7 +59,7 @@ paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11,
 | 🗓️ | tool | CPU and Apple GPU support (`--device auto`) | in development |
 | ✅ | tool | [3D Slicer extension](https://github.com/pycadd/SlicerFennecSeg) | released; Extensions Manager listing in progress |
 | 🗓️ | tool | Orthanc plugin | planned |
-| ✅ | tool | [FennecLens body estimates](#fenneclens-body-estimates): age, sex, weight and height from an adult CT (`fennecseg estimate`) | released |
+| ✅ | tool | [FennecLens body estimates](#fenneclens-body-estimates): age, sex, weight and height from an adult CT (`fennecseg estimate`); 0.3 adds an image model and "unknown" flags | released |
 | 🗓️ | tool | FennecLens: more measurements from the segmentations (body composition, organ volumes against norms) | planned |
 | 🗓️ | tool | `pip install fennecseg` from PyPI | planned |
 
@@ -110,52 +110,57 @@ in the Slicer Extensions Manager.
 
 ## FennecLens body estimates
 
-<p align="center"><img src="docs/lens.png" alt="FennecLens estimates against the real values for adults from datasets the model never saw: age off by 7.7 years on average, weight by 10.3 kg, height by 6.9 cm, sex correct in 89% of scans" width="100%"></p>
+<p align="center"><img src="docs/lens.png" alt="FennecLens 0.3 estimates against the real values on 1,991 adult PET/CT scans from hospitals it never saw: age off by 5.3 years on average, weight by 4.4 kg, height by 4.0 cm, sex correct in 99% of scans" width="100%"></p>
 
-`fennecseg estimate` estimates the age, sex, weight and height of the adult in a CT scan. It runs five free
-models (abdomen14, thorax7, spine26, skeleton11, muscles10), takes about 400 measurements from their masks
-(volume, density, extent and length of each structure, body volume, fat and width), and turns them into
-estimates with gradient-boosted trees, stored as plain JSON arrays in the `lens` package.
+`fennecseg estimate` estimates the age, sex, weight and height of the adult in a CT scan. It combines two parts:
+
+- **Measurements:** six free models (abdomen14, thorax7, spine26, skeleton11, muscles10, limbs28) segment the
+  scan, about 400 measurements are taken from their masks (volume, density, extent and length of each structure,
+  body volume, fat and width), and small models stored as plain JSON turn them into estimates.
+- **Image:** two X-ray-like projections of the CT (front and side) are read by a small image model
+  (ConvNeXt-Tiny, 56 MB).
+
+Weight and height are the average of the two parts, age comes from the measurements, and sex from both. Every
+estimate comes with a flag: `<estimate>_answered = False` means "unknown", because the scan does not show the
+body regions it needs or the confidence is low (the reason is in `<estimate>_why`).
 
     fennecseg estimate scan.nii.gz other_scan/ -o estimates.csv
     fennecseg estimate scan.nii.gz -o estimates.csv --measurements          # also write every measurement
 
 ```python
 from fennecseg import estimate, read_image
-lens = estimate.load("lens@0.2.0")
+lens = estimate.load("lens@0.3.0")
 print(lens.run(read_image("scan.nii.gz"), device="cuda"))
-# {'age': 61.2, 'weight_kg': 78.4, 'height_cm': 171.0, 'sex': 'M', 'p_male': 0.97}
+# {'weight_kg': 78.4, 'height_cm': 171.0, 'age': 61.2, 'sex': 'M', 'p_male': 0.97,
+#  'weight_kg_answered': True, 'height_cm_answered': True, 'age_answered': True, 'sex_answered': True}
 ```
 
-**Adults only (18 and over).** `lens` 0.2.0 was trained on adults; it gives no useful estimate for children.
+About 12 seconds per scan on a GPU (median, RTX 4070), 2 to 3 minutes on a CPU.
 
-Errors for adults, measured two ways. *New dataset*: the model is trained on all datasets but one and tested on
-the one left out, so the scans come from a hospital, scanner and population it never saw; this is what to expect
-on your own data. *Same datasets*: grouped 5-fold cross-validation, where other people from the same datasets
-were in training.
+**Tested once on hospitals it never saw.** The final model was scored a single time on 1,991 adult PET/CT scans
+of four TCIA collections that were never used for development or training:
 
-| estimate | new dataset | same datasets | always guessing the middle | scans (people) |
-|---|---|---|---|---|
-| age | **7.7 years** (r 0.69) | 7.4 years (r 0.72) | 10.8 years | 5,701 (4,182) |
-| weight | **10.3 kg** (r 0.71) | 7.5 kg (r 0.84) | 16.0 kg | 560 (555) |
-| height | **6.9 cm** (r 0.51) | 5.0 cm (r 0.65) | 9.1 cm | 284 (282) |
-| sex | **89% correct** | 91% correct | 45% | 7,000 (4,834) |
+| estimate | locked test (1,991 PET/CT scans) | with the "unknown" flag | development, dataset left out |
+|---|---|---|---|
+| age | **5.3 years** (r 0.88) | 5.1 years on the 94% answered | 7.2 years |
+| weight | **4.4 kg** (r 0.93) | 4.4 kg on the 95% answered | 5.9 kg |
+| height | **4.0 cm** (r 0.85) | always answered | 5.1 cm |
+| sex | **99.2% correct** | 99.7% on the 95% answered | 92.3% |
 
-Age on new datasets by real age: 6.5 years off at 40–60 and 6.0 at 60–80 (86% of the scans), but 18 years at
-18–40 and 15 years over 80. Sex is 93–94% correct on chest-abdomen(-pelvis) scans and 76–78% on chest-only or
-abdomen-only scans. Training data: the TotalSegmentator dataset and ten TCIA collections (listed under
-[Licence and attribution](#licence-and-attribution)).
+Age and sex follow the configuration fixed before the test; averaging the two parts for weight and height was
+chosen after it. Per-collection numbers and details: `lens/REPORT.md` on the
+[model hub](https://huggingface.co/amine0110/fennecseg/blob/main/lens/REPORT.md).
 
 Limits, please read before using the numbers:
 
-- **Adults only:** children's scans were left out of training and get badly wrong estimates.
-- **Age is pulled toward 60:** people aged 18–40 come out about 18 years too old and people over 80 about
-  15 years too young. Use the estimate for groups, not to tell one person's age.
-- **Weight and height** were learned from chest and abdomen scans of two cancer cohorts (Mediastinal-Lymph-Node-SEG
-  and EAY131), so the new-dataset test trains on one and tests on the other. Treat them as rough estimates.
-- **Partial scans** (head only, a limb, the pelvis only, chest or abdomen alone) give weaker estimates: the trees
-  cope with missing structures, but there is less to measure.
+- **Adults only (18 and over).**
+- **Age is pulled toward the middle:** people under 40 came out about 10 years too old and people over 80 about
+  7 years too young. Use the estimate for groups, not to tell one person's age.
+- **Heavy people:** weight is about 10 kg too low on average above 100 kg.
+- **Partial scans:** trust the flags; a chest-only or abdomen-only scan cannot show the whole body.
 - **Research use only:** this is not a medical device, and it is not for diagnosis or for any one patient's care.
+
+Older versions (`lens@0.2.0`, measurements only) still load with this library.
 
 ## Model packages and versions
 
@@ -200,7 +205,8 @@ doi:10.1148/ryai.230024. FennecSeg is not affiliated with the TotalSegmentator a
 limbs28 is also trained on ENHANCE.PET 1.6k (CC BY 4.0 sites: Leipzig, Careggi, UC Davis; doi:10.57760/sciencedb.34150),
 whose UC Davis scan appears in the limbs28 panel above.
 
-The FennecLens body estimates are also trained on the age, sex, weight and height published with these
+The FennecLens body estimates are also trained on the age, sex, weight and height published with ENHANCE.PET 1.6k
+(Leipzig and Careggi sites, CC BY 4.0, doi:10.57760/sciencedb.34150) and these
 collections of The Cancer Imaging Archive (TCIA): LIDC-IDRI (doi:10.7937/K9/TCIA.2015.LO9QL9SX, CC BY 3.0),
 EAY131 / NCI-MATCH (doi:10.7937/c5ke-yx42), Mediastinal-Lymph-Node-SEG (doi:10.7937/qvaz-ja09),
 Colorectal-Liver-Metastases (doi:10.7937/QXK2-QG03), CT Lymph Nodes (doi:10.7937/K9/TCIA.2015.AQIIDCNM, CC BY 3.0),
@@ -208,6 +214,8 @@ CPTAC-PDA (doi:10.7937/K9/TCIA.2018.SC20FO18), Spinal-Multiple-Myeloma-SEG (doi:
 (doi:10.7937/kh36-ds04), Adrenal-ACC-Ki67-Seg (doi:10.7937/1fpg-vm46) and HCC-TACE-Seg (doi:10.7937/TCIA.5FNA-0924),
 CC BY 4.0 unless stated. Clark K. et al., The Cancer Imaging Archive (TCIA): maintaining and operating a public
 information repository, J Digit Imaging 2013, doi:10.1007/s10278-013-9622-7.
+Their image model starts from ImageNet-1k pretrained ConvNeXt-Tiny weights (timm `convnext_tiny.fb_in1k`,
+Apache-2.0) and is then trained on CT projections.
 
 FennecSeg is a research tool. It is not a medical device and must not be used for diagnosis or treatment
 decisions.
