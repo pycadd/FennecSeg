@@ -145,8 +145,13 @@ class Estimator:
         self.manifest = json.loads((self.path / "model.json").read_text())
         if self.manifest.get("kind") != "estimator":
             raise ValueError(f"{self.path} is not an estimator package")
-        trees = json.loads((self.path / "trees.json").read_text())
-        self.targets = {t: Trees(d) for t, d in trees.items()}
+        self.lens, self._image, self.targets = None, None, {}
+        if (self.path / "fusion.json").exists():  # lens 0.3+: measurement models + image member (lensfusion.py)
+            from .lensfusion import Lens
+            self.lens = Lens(json.loads((self.path / "fusion.json").read_text()))
+        else:  # lens 0.1 / 0.2: one set of trees per target
+            trees = json.loads((self.path / "trees.json").read_text())
+            self.targets = {t: Trees(d) for t, d in trees.items()}
         self._models = None
 
     @property
@@ -174,10 +179,32 @@ class Estimator:
         for fam, m in self.models(device, models_dir).items():
             lab = np.asanyarray(predict(m, img).dataobj).astype(np.uint8)
             feat.update(measure(ct, lab, list(m.labels.values()), f"{fam}:"))
+        if self.lens is not None:  # image member: projections of the same 1.5 mm CT
+            if self._image is None:
+                from .lensimage import ImageMember
+                self._image = ImageMember(self.path, device=device)
+            feat.update({f"image:{k}": v for k, v in self._image.predict(ct).items()})
         return feat
 
     def from_features(self, feat):
         """Estimates from a measurement dict (missing keys = missing structures)."""
+        if self.lens is not None:
+            img = {k.split(":", 1)[1]: v for k, v in feat.items() if k.startswith("image:")}
+            out, res = self.lens.predict(feat, img), {}
+            for t, r in out.items():
+                v = r["estimate"]
+                if t == "sex":
+                    res["sex"], res["p_male"] = ("M" if v >= 0.5 else "F"), round(v, 3)
+                elif t == "height_m":
+                    res["height_cm"] = round(v, 1)
+                else:
+                    res[t] = round(v, 1)
+            for t, r in out.items():  # "unknown": the estimate is kept, the flag says whether to trust it
+                key = {"height_m": "height_cm"}.get(t, t)
+                res[f"{key}_answered"] = r["answered"]
+                if r["why"]:
+                    res[f"{key}_why"] = r["why"]
+            return res
         res = {}
         for t, tr in self.targets.items():
             x = np.array([feat.get(c, np.nan) for c in tr.features], np.float64)
