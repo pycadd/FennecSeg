@@ -162,6 +162,21 @@ Limits, please read before using the numbers:
 
 Older versions (`lens@0.2.0`, measurements only) still load with this library.
 
+## Speed on real scans and GPUs
+
+<p align="center"><img src="benchmark/gpu_speed/chart.png" alt="Seconds for all 9 models per scan, 9 CT scans, five GPUs" width="85%"></p>
+
+All 9 models on one scan, from file in to masks out on the scan's own grid (December 2026):
+
+- **Paper test scans** (region crops at 1.5 mm): 2–17 s for all 9 models, 0.2–1.9 s per model, under 4 GB.
+- **Chest–abdomen–pelvis at 1 mm** (721 slices): 22 s on an RTX 4090, 35 s on an RTX 4070.
+- **Head to toe, 1.94 m**: 49 s on an RTX PRO 6000, 55 s on an RTX 4090, 61 s on an RTX 5080, 100 s on an RTX 4070;
+  one model on the whole body takes about 5 s (RTX PRO 6000) to 11 s (RTX 4070).
+
+Scans, per-model times, GPU memory, raw numbers and the script to run it on your own GPU:
+[benchmark/gpu_speed](benchmark/gpu_speed/README.md). The RTX 5080 and RTX 4070 rows use the block-wise mode for
+long scans on small GPUs that comes in the next release.
+
 ## Model packages and versions
 
 A model is a folder with `weights.safetensors` and `model.json` (architecture, label table, input spacing,
