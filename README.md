@@ -8,11 +8,12 @@
 [![arXiv](https://img.shields.io/badge/arXiv-2611.38223-b31b1b.svg)](https://arxiv.org/abs/2611.38223)
 [![Models](https://img.shields.io/badge/%F0%9F%A4%97%20models-amine0110%2Ffennecseg-yellow)](https://huggingface.co/amine0110/fennecseg)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Website](https://img.shields.io/badge/website-pycadd.github.io%2FFennecSeg-2A8C82)](https://pycadd.github.io/FennecSeg/)
 
 <p align="center"><img src="docs/hero.png" alt="FennecSeg predictions on a CT scan: 3D render, coronal and sagittal slices" width="100%"></p>
 
 Compact, fast 3D CT segmentation models, one small network per group of structures, and a library to run them
-on any CT scan. No TotalSegmentator or nnU-Net installation needed.
+on any CT scan. No TotalSegmentator or nnU-Net installation needed. Project page: [pycadd.github.io/FennecSeg](https://pycadd.github.io/FennecSeg/).
 
 | model | structures | Dice | NSD 2 mm | s/scan | GPU memory |
 |---|---|---|---|---|---|
