@@ -81,6 +81,7 @@ footer { padding: 36px 0 60px; color: var(--ink2); font-size: .9rem; border-top:
     <nav class="nav">
       <a href="#news">News</a>
       <a href="#models">Models</a>
+      <a href="#dental">Dental</a>
       <a href="#speed">Speed</a>
       <a href="#use">Use</a>
       <a href="#lens">FennecLens</a>
@@ -108,7 +109,7 @@ footer { padding: 36px 0 60px; color: var(--ink2); font-size: .9rem; border-top:
       <div class="fact"><b>145</b><span>structures in 9 free models</span></div>
       <div class="fact"><b>0.2–1.9 s</b><span>per model on the paper's test scans</span></div>
       <div class="fact"><b>~5 s</b><span>one model on a 1.94 m head-to-toe scan (RTX PRO 6000)</span></div>
-      <div class="fact"><b>Apache-2.0</b><span>code and all model weights, commercial use included</span></div>
+      <div class="fact"><b>Apache-2.0</b><span>code and all public model weights, commercial use included</span></div>
     </div>
     <img class="full" src="hero.png" alt="FennecSeg predictions on a CT scan: 3D render, coronal and sagittal slices">
   </div>
@@ -117,6 +118,7 @@ footer { padding: 36px 0 60px; color: var(--ink2); font-size: .9rem; border-top:
     <div class="wrap">
       <h2>News</h2>
       <ul class="news">
+        <li><time datetime="2026-12-19">2026-12-19</time><span><b>Dental CBCT model, on request:</b> jaws, sinuses, mandibular canals, airway and all 32 teeth numbered. Available from PYCAD. <a href="#dental">Details</a>.</span></li>
         <li><time datetime="2026-12-18">2026-12-18</time><span><b>GPU speed benchmark:</b> 9 CT scans, from the paper's test scans to a 1.94 m head-to-toe scan, on five GPUs. <a href="#speed">Results</a>.</span></li>
         <li><time datetime="2026-12-18">2026-12-18</time><span><b>FennecLens 0.3 and library 0.4.0:</b> age, sex, weight and height from an adult CT, with an image model and "unknown" flags. <a href="#lens">Details</a>.</span></li>
         <li><time datetime="2026-12-16">2026-12-16</time><span><b>limbs28 is free:</b> arm, hand, leg and foot bones, same Apache-2.0 licence as the other models.</span></li>
@@ -162,7 +164,30 @@ footer { padding: 36px 0 60px; color: var(--ink2); font-size: .9rem; border-top:
     </div>
   </section>
 
-  <section id="speed">
+  <section id="dental">
+    <div class="wrap">
+      <h2>Dental CBCT model <span class="note">(on request)</span></h2>
+      <p class="lead">A FennecSeg model for dental cone-beam CT. It is not part of the free release and its weights are
+        not public: to use it, <a href="https://github.com/pycadd/FennecSeg#contact">contact the PYCAD team</a> and we
+        will discuss your use case.</p>
+      <img class="full" src="dental/dental_3d.png" alt="3D view of the dental model's output on a CBCT: jaws, maxillary sinuses, mandibular canals, airway and the 32 teeth numbered in FDI order">
+      <div class="two" style="margin-top:24px">
+        <div>
+          <h3>39 structures in one pass</h3>
+          <p>Maxilla and mandible, left and right maxillary sinus, left and right mandibular canal, pharynx (airway),
+            and each of the 32 permanent teeth numbered in FDI order, on a 0.4 mm grid.</p>
+          <p>On 48 held-out scans from two sources: Dice 0.95 for the teeth, 0.94 for numbered teeth, 0.98 mandible,
+            0.89–0.92 maxilla, 0.95–0.96 sinuses, 0.82–0.88 mandibular canals, 0.93 airway; 791 of 792 teeth found.
+            About 10–14 s per scan on an RTX 4070.</p>
+          <p class="note">Pictures: model output on a held-out DentVoxel test scan (CC BY 4.0), not the drawn labels;
+            3D surfaces smoothed for display; patient's right on the image left.</p>
+        </div>
+        <img class="full" src="dental/dental_slices.png" alt="CBCT slices with the dental model's output on top">
+      </div>
+    </div>
+  </section>
+
+  <section id="speed" class="alt">
     <div class="wrap">
       <h2>Speed on real scans and GPUs</h2>
       <p class="lead">All 9 models on one scan, from file in to masks out on the scan's own grid. Two region-cropped
@@ -192,7 +217,7 @@ footer { padding: 36px 0 60px; color: var(--ink2); font-size: .9rem; border-top:
     </div>
   </section>
 
-  <section id="use" class="alt">
+  <section id="use">
     <div class="wrap">
       <h2>Install and use</h2>
       <pre><code>pip install "fennecseg[hub] @ git+https://github.com/pycadd/FennecSeg"
@@ -214,7 +239,7 @@ seg = fennecseg.predict(model, fennecseg.read_image("scan.nii.gz"))</code></pre>
     </div>
   </section>
 
-  <section id="lens">
+  <section id="lens" class="alt">
     <div class="wrap">
       <h2>FennecLens body estimates</h2>
       <p class="lead"><code>fennecseg estimate</code> estimates the age, sex, weight and height of the adult in a CT scan,
@@ -227,7 +252,7 @@ seg = fennecseg.predict(model, fennecseg.read_image("scan.nii.gz"))</code></pre>
     </div>
   </section>
 
-  <section id="cite" class="alt">
+  <section id="cite">
     <div class="wrap">
       <h2>Cite</h2>
       <pre><code>@misc{mokhtari2026fennecseg,
@@ -250,7 +275,7 @@ seg = fennecseg.predict(model, fennecseg.read_image("scan.nii.gz"))</code></pre>
 
 <footer>
   <div class="wrap">
-    <p>Code and all model weights: <a href="https://github.com/pycadd/FennecSeg/blob/main/LICENSE">Apache License 2.0</a>, © 2026 PYCAD.
+    <p>Code and all public model weights (the dental model is private): <a href="https://github.com/pycadd/FennecSeg/blob/main/LICENSE">Apache License 2.0</a>, © 2026 PYCAD.
       FennecSeg is a research tool. It is not a medical device and must not be used for diagnosis or treatment decisions.</p>
     <p><a href="https://pycad.co">PYCAD</a> · <a href="https://github.com/pycadd/FennecSeg">GitHub</a> ·
       <a href="https://huggingface.co/amine0110/fennecseg">Hugging Face</a> · <a href="https://arxiv.org/abs/2611.38223">arXiv</a></p>
