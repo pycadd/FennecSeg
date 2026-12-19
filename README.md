@@ -56,6 +56,7 @@ paper: [arXiv:2611.38223](https://arxiv.org/abs/2611.38223); ribs26, skeleton11,
 |---|---|---|---|
 | ✅ | free | `abdomen14`, `thorax7`, `vessels14`, `spine26`, `ribs26`, `skeleton11`, `muscles10`, `organs9`: abdominal organs, lungs and heart, vessels, spine, ribs, large bones, muscles, brain, spinal cord, thyroid, bowel, bladder, prostate, kidney cysts | released |
 | ✅ | free | `limbs28`: arm, hand, leg and foot bones (premium until December 2026, free since) | released |
+| ✅ | on request | `dental39`: dental CBCT, jaws, sinuses, mandibular canals, airway and all 32 teeth numbered (FDI) | available from PYCAD, [contact us](#dental-cbct-model-on-request) |
 | 🔄 | free | tumour model: one "lesion" class for tumours and enlarged lymph nodes | in development |
 | 🗓️ | tool | CPU and Apple GPU support (`--device auto`) | in development |
 | ✅ | tool | [3D Slicer extension](https://github.com/pycadd/SlicerFennecSeg) | released; Extensions Manager listing in progress |
@@ -177,6 +178,25 @@ All 9 models on one scan, from file in to masks out on the scan's own grid (Dece
 Scans, per-model times, GPU memory, raw numbers and the script to run it on your own GPU:
 [benchmark/gpu_speed](benchmark/gpu_speed/README.md). The RTX 5080 and RTX 4070 rows use the block-wise mode for
 long scans on small GPUs that comes in the next release.
+
+## Dental CBCT model (on request)
+
+PYCAD also has a FennecSeg model for dental cone-beam CT. It is **not part of the free release** and the weights are
+not on the public hub: to use it, [contact the PYCAD team](#contact) and we will discuss your use case.
+
+What it segments, in one pass (39 structures, 0.4 mm grid):
+
+- maxilla and mandible
+- left and right maxillary sinus
+- left and right mandibular canal (inferior alveolar nerve canal)
+- pharynx (airway)
+- each of the 32 permanent teeth, numbered in FDI order (11–18, 21–28, 31–38, 41–48)
+
+On 48 held-out scans from two sources (Dice): all teeth 0.95, numbered teeth 0.94, mandible 0.98, maxilla 0.89–0.92,
+maxillary sinuses 0.95–0.96, mandibular canals 0.82–0.88, airway 0.93. 791 of 792 teeth were found. About
+10–14 seconds per scan on an RTX 4070.
+
+Trained on DentVoxel (CC BY 4.0, doi:10.6084/m9.figshare.31239889) and PYCAD's own annotated CBCT scans.
 
 ## Model packages and versions
 
