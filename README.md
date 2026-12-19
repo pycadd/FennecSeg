@@ -184,6 +184,13 @@ long scans on small GPUs that comes in the next release.
 PYCAD also has a FennecSeg model for dental cone-beam CT. It is **not part of the free release** and the weights are
 not on the public hub: to use it, [contact the PYCAD team](#contact) and we will discuss your use case.
 
+<p align="center"><img src="docs/dental/dental_3d.png" alt="3D view of the dental model's output on a CBCT: jaws, maxillary sinuses, mandibular canals, airway and the 32 teeth numbered in FDI order" width="100%"></p>
+
+<p align="center"><img src="docs/dental/dental_slices.png" alt="CBCT slices (axial upper teeth, coronal through the molars, axial lower teeth) with the dental model's output on top" width="100%"></p>
+
+<p align="center">Model output on a held-out DentVoxel test scan (CC BY 4.0), not the drawn labels. 3D surfaces are smoothed
+for display. Patient's right is on the image left.</p>
+
 What it segments, in one pass (39 structures, 0.4 mm grid):
 
 - maxilla and mandible
