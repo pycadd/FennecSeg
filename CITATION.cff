@@ -26,3 +26,18 @@ preferred-citation:
       value: "arXiv:2611.38223"
   doi: "10.48550/arXiv.2611.38223"
   url: "https://arxiv.org/abs/2611.38223"
+references:
+  - type: article
+    title: "FennecLens: Open Estimation of Age, Sex, Height and Weight from CT"
+    authors:
+      - given-names: "Mohammed El Amine"
+        family-names: "Mokhtari"
+      - given-names: "Nour Islam"
+        family-names: "Mokhtari"
+    year: 2026
+    journal: "arXiv preprint"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.31303"
+    doi: "10.48550/arXiv.2612.31303"
+    url: "https://arxiv.org/abs/2612.31303"

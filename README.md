@@ -6,6 +6,7 @@
 </p>
 
 [![arXiv](https://img.shields.io/badge/arXiv-2611.38223-b31b1b.svg)](https://arxiv.org/abs/2611.38223)
+[![FennecLens paper](https://img.shields.io/badge/FennecLens%20paper-arXiv%202612.31303-b31b1b.svg)](https://arxiv.org/abs/2612.31303)
 [![Models](https://img.shields.io/badge/%F0%9F%A4%97%20models-amine0110%2Ffennecseg-yellow)](https://huggingface.co/amine0110/fennecseg)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-pycadd.github.io%2FFennecSeg-2A8C82)](https://pycadd.github.io/FennecSeg/)
@@ -114,7 +115,9 @@ in the Slicer Extensions Manager.
 
 <p align="center"><img src="docs/lens.png" alt="FennecLens 0.3 estimates against the real values on 1,991 adult PET/CT scans from hospitals it never saw: age off by 5.3 years on average, weight by 4.4 kg, height by 4.0 cm, sex correct in 99% of scans" width="100%"></p>
 
-`fennecseg estimate` estimates the age, sex, weight and height of the adult in a CT scan. It combines two parts:
+`fennecseg estimate` estimates the age, sex, weight and height of the adult in a CT scan. Method and test are in
+the paper: [FennecLens: Open Estimation of Age, Sex, Height and Weight from CT](https://arxiv.org/abs/2612.31303)
+(arXiv:2612.31303). It combines two parts:
 
 - **Measurements:** six free models (abdomen14, thorax7, spine26, skeleton11, muscles10, limbs28) segment the
   scan, about 400 measurements are taken from their masks (volume, density, extent and length of each structure,
@@ -150,7 +153,8 @@ of four TCIA collections that were never used for development or training:
 | sex | **99.2% correct** | 99.7% on the 95% answered | 92.3% |
 
 Age and sex follow the configuration fixed before the test; averaging the two parts for weight and height was
-chosen after it. Per-collection numbers and details: `lens/REPORT.md` on the
+chosen after it. The paper reports the configuration frozen before the test: age 5.2 years, height 4.4 cm,
+weight 5.0 kg, sex 99.2% correct. Per-collection numbers and details: `lens/REPORT.md` on the
 [model hub](https://huggingface.co/amine0110/fennecseg/blob/main/lens/REPORT.md).
 
 Limits, please read before using the numbers:
@@ -232,6 +236,21 @@ If you use FennecSeg, please cite the paper:
   primaryClass  = {cs.CV},
   doi           = {10.48550/arXiv.2611.38223},
   url           = {https://arxiv.org/abs/2611.38223}
+}
+```
+
+If you use the FennecLens body estimates (`fennecseg estimate`), please cite:
+
+```bibtex
+@misc{mokhtari2026fenneclens,
+  title         = {FennecLens: Open Estimation of Age, Sex, Height and Weight from CT},
+  author        = {Mokhtari, Mohammed El Amine and Mokhtari, Nour Islam},
+  year          = {2026},
+  eprint        = {2612.31303},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  doi           = {10.48550/arXiv.2612.31303},
+  url           = {https://arxiv.org/abs/2612.31303}
 }
 ```
 

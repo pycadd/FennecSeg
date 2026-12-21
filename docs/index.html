@@ -118,6 +118,7 @@ footer { padding: 36px 0 60px; color: var(--ink2); font-size: .9rem; border-top:
     <div class="wrap">
       <h2>News</h2>
       <ul class="news">
+        <li><time datetime="2026-12-21">2026-12-21</time><span><b>FennecLens paper on arXiv:</b> <a href="https://arxiv.org/abs/2612.31303">FennecLens: Open Estimation of Age, Sex, Height and Weight from CT</a>. <a href="#lens">Details</a>.</span></li>
         <li><time datetime="2026-12-19">2026-12-19</time><span><b>Dental CBCT model, on request:</b> jaws, sinuses, mandibular canals, airway and all 32 teeth numbered. Available from PYCAD. <a href="#dental">Details</a>.</span></li>
         <li><time datetime="2026-12-18">2026-12-18</time><span><b>GPU speed benchmark:</b> 9 CT scans, from the paper's test scans to a 1.94 m head-to-toe scan, on five GPUs. <a href="#speed">Results</a>.</span></li>
         <li><time datetime="2026-12-18">2026-12-18</time><span><b>FennecLens 0.3 and library 0.4.0:</b> age, sex, weight and height from an adult CT, with an image model and "unknown" flags. <a href="#lens">Details</a>.</span></li>
@@ -246,9 +247,11 @@ seg = fennecseg.predict(model, fennecseg.read_image("scan.nii.gz"))</code></pre>
         from about 400 measurements of the segmentations plus a small image model that reads X-ray-like projections.
         Every estimate comes with an "unknown" flag for scans that do not show what it needs.</p>
       <img class="full" src="lens.png" alt="FennecLens 0.3 estimates against the real values on 1,991 adult PET/CT scans">
-      <p>Tested once on 1,991 adult PET/CT scans from four collections it never saw: weight off by 4.4 kg on average,
-        height by 4.0 cm, age by 5.3 years, sex correct in 99.2% of scans. Adults only; age is pulled toward the middle;
-        weight is too low above 100 kg. Read the <a href="https://github.com/pycadd/FennecSeg#fenneclens-body-estimates">limits</a> before using the numbers.</p>
+      <p>Tested once on 1,991 adult PET/CT scans from four collections it never saw. The configuration frozen before
+        that test: weight off by 5.0 kg on average, height by 4.4 cm, age by 5.2 years, sex correct in 99.2% of scans
+        (the released 0.3 averages weight and height, chosen after the test: 4.4 kg and 4.0 cm). Adults only; age is
+        pulled toward the middle; weight is too low above 100 kg. Method and test in the
+        <a href="https://arxiv.org/abs/2612.31303">paper (arXiv:2612.31303)</a>. Read the <a href="https://github.com/pycadd/FennecSeg#fenneclens-body-estimates">limits</a> before using the numbers.</p>
     </div>
   </section>
 
